@@ -36,6 +36,9 @@ const lyricsPane = document.getElementById("lyrics-pane");
 const lyricsScroller = document.getElementById("lyrics-scroller");
 const viewEyebrowEl = document.getElementById("view-eyebrow");
 const themeBtn = document.getElementById("btn-theme");
+const addLocalBtn = document.getElementById("btn-add-local");
+const localInput = document.getElementById("local-input");
+const dropOverlay = document.getElementById("drop-overlay");
 
 const VOLUME_KEY = "waveform:volume";
 const FAV_KEY = "waveform:favorites";
@@ -149,6 +152,103 @@ function toggleLyrics(force) {
   if (lyricsVisible) renderLyrics();
 }
 
+function titleFromFilename(name) {
+  return name.replace(/\.[^.]+$/, "").replace(/_+/g, " ").trim() || "Untitled";
+}
+
+function hueFromString(text) {
+  let h = 0;
+  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return h;
+}
+
+function isAudioFile(file) {
+  return (
+    file.type.startsWith("audio/") ||
+    /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|webm)$/i.test(file.name)
+  );
+}
+
+function addLocalFiles(files) {
+  const audioFiles = [];
+  const lrcFiles = [];
+  for (const file of files) {
+    if (/\.lrc$/i.test(file.name)) lrcFiles.push(file);
+    else if (isAudioFile(file)) audioFiles.push(file);
+  }
+  if (audioFiles.length === 0 && lrcFiles.length === 0) {
+    showToast("No audio files found");
+    return;
+  }
+
+  const added = [];
+  for (const file of audioFiles) {
+    const title = titleFromFilename(file.name);
+    const track = {
+      title,
+      artist: "Local file",
+      genre: "Local",
+      src: URL.createObjectURL(file),
+      hue: hueFromString(title.toLowerCase()),
+      local: true,
+    };
+    TRACKS.push(track);
+    added.push(track);
+  }
+
+  for (const file of lrcFiles) {
+    const base = titleFromFilename(file.name).toLowerCase();
+    const match =
+      added.find((t) => t.title.toLowerCase() === base) ||
+      TRACKS.find((t) => t.title.toLowerCase() === base);
+    if (!match) continue;
+    file.text().then((text) => {
+      LYRICS[match.title] = text;
+      if (lyricsVisible && TRACKS[currentIndex] === match) renderLyrics();
+    });
+  }
+
+  for (const track of added) {
+    const probe = new Audio(track.src);
+    probe.preload = "metadata";
+    probe.addEventListener("loadedmetadata", () => {
+      track.duration = probe.duration;
+      renderList();
+    });
+  }
+
+  rebuildQueue();
+  renderList(true);
+  showToast(
+    `Added ${added.length} song${added.length === 1 ? "" : "s"}` +
+      (lrcFiles.length ? ` · ${lrcFiles.length} lyric file${lrcFiles.length === 1 ? "" : "s"}` : "")
+  );
+}
+
+addLocalBtn.addEventListener("click", () => localInput.click());
+
+localInput.addEventListener("change", () => {
+  if (localInput.files.length > 0) addLocalFiles(localInput.files);
+  localInput.value = "";
+});
+
+document.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  document.body.classList.add("dragging");
+});
+
+document.addEventListener("dragleave", (e) => {
+  if (!e.relatedTarget) document.body.classList.remove("dragging");
+});
+
+document.addEventListener("drop", (e) => {
+  e.preventDefault();
+  document.body.classList.remove("dragging");
+  if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+    addLocalFiles(e.dataTransfer.files);
+  }
+});
+
 function applyTheme() {
   const dark = themePref === "dark" || (themePref === null && systemDark.matches);
   document.documentElement.classList.toggle("theme-dark", dark);
@@ -211,7 +311,7 @@ function visibleTracks() {
 
 /* ---------- rendering ---------- */
 
-function renderList() {
+function renderList(animate = false) {
   const list = visibleTracks();
   trackListEl.innerHTML = "";
 
@@ -259,6 +359,15 @@ function renderList() {
     li.appendChild(btn);
     trackListEl.appendChild(li);
   });
+
+  if (animate) {
+    trackListEl.classList.add("animate");
+    [...trackListEl.children].forEach((el, i) => {
+      el.style.animationDelay = `${Math.min(i * 30, 300)}ms`;
+    });
+    clearTimeout(renderList._t);
+    renderList._t = setTimeout(() => trackListEl.classList.remove("animate"), 800);
+  }
 }
 
 function renderNowPlaying() {
@@ -496,7 +605,7 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
       searchInputEl.value = "";
     }
     rebuildQueue();
-    renderList();
+    renderList(true);
   });
 });
 
@@ -507,14 +616,14 @@ document.querySelectorAll(".chip").forEach((chip) => {
       .forEach((c) => c.classList.toggle("active", c === chip));
     filter = chip.dataset.filter;
     rebuildQueue();
-    renderList();
+    renderList(true);
   });
 });
 
 searchInputEl.addEventListener("input", () => {
   query = searchInputEl.value.trim();
   rebuildQueue();
-  renderList();
+  renderList(true);
 });
 
 document.addEventListener("keydown", (e) => {

@@ -40,7 +40,12 @@
       <div class="sidebar-section">
         <div class="section-head">
           <span>Library</span>
-          <span id="playlist-count"></span>
+          <span class="section-head-right">
+            <span id="playlist-count"></span>
+            <button id="btn-add-local" class="add-btn" title="Add songs from your laptop" aria-label="Add local music files">
+              <svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+            </button>
+          </span>
         </div>
         <div id="filter-chips" class="segmented" role="tablist" aria-label="Filter tracks">
           <button class="chip active" data-filter="all">All</button>
@@ -146,6 +151,10 @@
   </footer>
 
   <audio id="audio" preload="metadata"></audio>
+  <input id="local-input" type="file" accept="audio/*,.lrc" multiple hidden />
+  <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
+    <div class="drop-card">Drop songs or <strong>.lrc</strong> lyrics to add them</div>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="tracks.js"></script>

@@ -23,6 +23,10 @@ On GitHub, enable **Settings → Pages** (deploy from `main`) for a hosted versi
 - Synced lyrics: tap the speech-bubble button (or press `L`) for an Apple-style
   karaoke view — lines highlight in time with the song and are clickable to seek
 - Play/pause, next/prev with history, shuffle, repeat, seek, persisted volume
+- **Your own local files**: tap **+** next to Library (or drag & drop anywhere)
+  to add songs from your laptop — MP3, M4A, WAV, FLAC, OGG and more. Drop
+  matching `.lrc` files (same file name) and their lyrics load automatically.
+  Local songs live for the browser session; refresh re-adds them.
 - Genre filter segments, search, favorites saved to `localStorage`
 - Keyboard shortcuts: `Space` play/pause, `←`/`→` seek ±5s, `Shift+←`/`→`
   prev/next track, `↑`/`↓` volume, `M` mute, `L` lyrics
