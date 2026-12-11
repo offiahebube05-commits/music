@@ -17,6 +17,9 @@ On GitHub, enable **Settings → Pages** (deploy from `main`) for a hosted versi
 ## Features
 
 - Apple Music–style UI: translucent sidebar, Listen Now / Search / Favorites views
+- Dark mode: moon button in the player bar; follows the system preference by
+  default, manual choice saved to `localStorage`, smooth cross-fade, no flash
+  of the wrong theme on load
 - Synced lyrics: tap the speech-bubble button (or press `L`) for an Apple-style
   karaoke view — lines highlight in time with the song and are clickable to seek
 - Play/pause, next/prev with history, shuffle, repeat, seek, persisted volume
@@ -29,7 +32,7 @@ On GitHub, enable **Settings → Pages** (deploy from `main`) for a hosted versi
 | File         | Purpose                                             |
 | ------------ | --------------------------------------------------- |
 | `index.html` | Markup: sidebar, now-playing stage, lyrics, player   |
-| `styles.css` | All styling (Apple Music look, responsive)           |
+| `styles.css` | All styling (Apple Music look, dark mode, responsive)      |
 | `tracks.js`  | Track list — edit `src` to point at your audio       |
 | `lyrics.js`  | Synced lyrics in LRC format, keyed by track title    |
 | `app.js`     | Player logic, lyrics sync, favorites, keyboard       |

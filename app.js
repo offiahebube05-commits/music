@@ -35,6 +35,7 @@ const lyricsBtn = document.getElementById("btn-lyrics");
 const lyricsPane = document.getElementById("lyrics-pane");
 const lyricsScroller = document.getElementById("lyrics-scroller");
 const viewEyebrowEl = document.getElementById("view-eyebrow");
+const themeBtn = document.getElementById("btn-theme");
 
 const VOLUME_KEY = "waveform:volume";
 const FAV_KEY = "waveform:favorites";
@@ -53,6 +54,9 @@ let toastTimer = null;
 let lyricsVisible = false;
 let currentLyrics = [];
 let activeLyric = -1;
+let themePref = null;
+const THEME_KEY = "waveform:theme";
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 /* ---------- helpers ---------- */
 
@@ -144,6 +148,28 @@ function toggleLyrics(force) {
   lyricsBtn.title = lyricsVisible ? "Hide lyrics" : "Lyrics";
   if (lyricsVisible) renderLyrics();
 }
+
+function applyTheme() {
+  const dark = themePref === "dark" || (themePref === null && systemDark.matches);
+  document.documentElement.classList.toggle("theme-dark", dark);
+  themeBtn.title = dark ? "Switch to light mode" : "Switch to dark mode";
+}
+
+themeBtn.addEventListener("click", () => {
+  const dark = document.documentElement.classList.contains("theme-dark");
+  themePref = dark ? "light" : "dark";
+  try {
+    localStorage.setItem(THEME_KEY, themePref);
+  } catch {
+    /* private mode */
+  }
+  applyTheme();
+  showToast(themePref === "dark" ? "Dark mode on" : "Dark mode off");
+});
+
+systemDark.addEventListener("change", () => {
+  if (themePref === null) applyTheme();
+});
 
 function loadFavorites() {
   try {
@@ -530,6 +556,13 @@ document.addEventListener("keydown", (e) => {
 /* ---------- init ---------- */
 
 (function init() {
+  try {
+    themePref = localStorage.getItem(THEME_KEY);
+  } catch {
+    /* private mode */
+  }
+  applyTheme();
+
   let savedVolume = "80";
   try {
     savedVolume = localStorage.getItem(VOLUME_KEY) || "80";
